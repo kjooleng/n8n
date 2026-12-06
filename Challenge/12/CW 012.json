@@ -1,0 +1,840 @@
+{
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "9d584e49-0c1d-4973-a0f1-5a7086f3945a",
+      "name": "Start here",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        96,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d03800e9-71ad-5f6b-b814-1269c6315aa7",
+              "name": "username",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "id": "71acb8cc-65a7-5a9b-8424-228dc18de3e6",
+              "name": "participantKey",
+              "type": "string",
+              "value": ""
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ed9eaef1-db04-4a23-ab78-7f73b3b12fd1",
+      "name": "Your account",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        336,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "12ad21c4-5101-56f5-a9de-e35800787921",
+              "leftValue": "={{ !!String($json.username || \"\").trim() && !!String($json.participantKey || \"\").trim() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ef509797-7a8b-4ed1-989c-23a7b9309abe",
+      "name": "Account fields ready?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        576,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://marketing.app.n8n.cloud/webhook/cwc/challenge-12/data",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "username",
+              "value": "={{ $json.username.trim().replace(/^@/, \"\").toLowerCase() }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-participant-key",
+              "value": "={{ $json.participantKey.trim() }}"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "73ae06dc-a044-420d-ae4b-26fbdea45fe3",
+      "name": "Fetch my deliveries",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        848,
+        432
+      ],
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0ac348f1-b702-5eb6-8e0c-76911a94d260",
+              "name": "grace_minutes",
+              "type": "number",
+              "value": "={{ $json.assignment.grace_minutes }}"
+            },
+            {
+              "id": "abfaf97a-d82f-59dd-9217-77c4efa48b43",
+              "name": "deliveries",
+              "type": "array",
+              "value": "={{ $json.assignment.deliveries }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "fd32e612-488e-49a4-b385-aff671c8b7be",
+      "name": "Keep list and grace",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1088,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "deliveries",
+        "include": "selectedOtherFields",
+        "fieldsToInclude": "grace_minutes",
+        "options": {
+          "destinationFieldName": "delivery"
+        }
+      },
+      "id": "18c1271e-f3fa-4a8c-b6b5-2779e78b3983",
+      "name": "One item per delivery",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        1328,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0709e408-985a-5cc1-b3e3-0a23c15e4107",
+              "name": "next_step",
+              "type": "string",
+              "value": "Open the weekly challenge and check C12 is open. Register or use your existing username and participant key. Enter both in Your account and run when ready. Your timer starts on the first successful fetch."
+            },
+            {
+              "id": "28327390-1a73-556d-a827-3694b8a330e9",
+              "name": "register",
+              "type": "string",
+              "value": "https://marketing.app.n8n.cloud/webhook/cwc/site?view=register"
+            },
+            {
+              "id": "e05cfcb6-262c-5cc2-9db5-9b91a8d6d508",
+              "name": "rules",
+              "type": "string",
+              "value": "https://marketing.app.n8n.cloud/webhook/cwc/site?view=challenge#task"
+            },
+            {
+              "id": "cb062417-962b-5b4c-b0c9-963596026740",
+              "name": "faq",
+              "type": "string",
+              "value": "https://marketing.app.n8n.cloud/webhook/cwc/site?view=faq"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "525c634b-3e60-4965-b688-c1d478f61230",
+      "name": "Read setup help",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        848,
+        672
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## North Pole Logistics\n**Community Weekly Challenge 12 · Global Fulfilment**\n\nEach week the n8n community gives you a problem to solve with a workflow. This week, help Comet decide which fictional deliveries can switch to a spare sleigh.\n\n[Read the weekly challenge](https://marketing.app.n8n.cloud/webhook/cwc/site). Start when the site shows C12 is open.\n\nThe fastest eligible C12 entrant wins **one month of n8n Cloud Pro**. [Prize and fair play rules](https://marketing.app.n8n.cloud/webhook/cwc/site?view=faq#fair-play)",
+        "height": 356,
+        "width": 472,
+        "color": 7
+      },
+      "id": "fb03cfe6-d8eb-4b7c-908d-c44257a60c32",
+      "name": "Join the weekly challenge",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Set up before you start\nUse your existing Community Weekly Challenge username and participant key, or [register](https://marketing.app.n8n.cloud/webhook/cwc/site?view=register). [Recover your key](https://marketing.app.n8n.cloud/webhook/cwc/site?view=reset).\n\nLeave **Your account** blank to read setup help. When C12 is open and you’re ready, enter both fields and run the starter.\n\nYour first successful personal fetch starts your timer. Fetching again gives you the same deliveries and keeps the original start time.",
+        "height": 356,
+        "width": 456,
+        "color": 5
+      },
+      "id": "2e6023b8-d7f0-44f0-ae59-08118e896b3b",
+      "name": "Start when ready",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        496,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Build from these items\n**Fetch my deliveries** downloads one list of 12 deliveries. **Keep list and grace** keeps the list and your allowed delay in minutes.\n\n**One item per delivery** gives you 12 items. Each has a `delivery` and the same `grace_minutes`. Use the **+** after this node to add your own native nodes.\n\nCount the deliveries that switch sleighs, then add up the parcels they carry. Those are your two answers. [Task and field definitions](https://marketing.app.n8n.cloud/webhook/cwc/site?view=challenge#task)",
+        "height": 356,
+        "width": 496,
+        "color": 4
+      },
+      "id": "8964a7ad-4730-462f-9cc3-afcb8b455fae",
+      "name": "Build from these items",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        976,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Finish on the challenge site\n1. Duplicate your finished workflow. In the copy, clear **Your account**, remove saved credential references and unpin any data. Export the copy as JSON.\n2. Open [Submit](https://marketing.app.n8n.cloud/webhook/cwc/site?view=submit). Enter **Rerouted deliveries** and **Parcels rerouted**, attach the JSON, confirm you worked independently and select **Submit and finish**.\n3. Open [My result](https://marketing.app.n8n.cloud/webhook/cwc/site?view=status) for your receipt and elapsed time. If you lose the reply, check here before retrying.\n\n[Weekly leaderboard](https://marketing.app.n8n.cloud/webhook/cwc/site?view=results) · [FAQ and upload help](https://marketing.app.n8n.cloud/webhook/cwc/site?view=faq)",
+        "height": 336,
+        "width": 496,
+        "color": 3
+      },
+      "id": "f150c973-b114-4110-833d-e5056457a0e8",
+      "name": "Submit your workflow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1088,
+        688
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Which deliveries count?\nA delivery is late enough to switch when its estimated minute minus its promised minute is **greater than** your grace period. A delay exactly at the limit stays on the original sleigh.\n\nFor a late delivery, check its own reserved spare. It must exist, be ready, serve the same route and have room for every parcel. An exact fit counts. If any check fails, leave that delivery out of both totals.\n\n[Read the full rule](https://marketing.app.n8n.cloud/webhook/cwc/site?view=challenge#task)",
+        "height": 260,
+        "width": 648,
+        "color": 6
+      },
+      "id": "d545eaaf-67a7-4f9f-bfc1-2330189e8ef7",
+      "name": "Which deliveries count?",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        688
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7a337d2f-ac88-4575-a347-36b4a8096fad",
+              "name": "delay",
+              "value": "={{ $json.delivery.estimated_minute - $json.delivery.promised_minute }}",
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1552,
+        432
+      ],
+      "id": "53bb3e6a-38d1-47d3-9ef5-e0c5cb5b31b7",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "9482e75c-b80a-4647-9ad2-39bb139b41ed",
+              "leftValue": "={{ $json.delay }}",
+              "rightValue": "={{ $json.grace_minutes }}",
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            },
+            {
+              "id": "59e69844-d120-42f5-abee-1b32a5e0b94c",
+              "leftValue": "={{ $json.delivery.spare.ready }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "47b6880a-ccbc-4ef8-a173-2b26bac34ddd",
+              "leftValue": "={{ $json.delivery.route }}",
+              "rightValue": "={{ $json.delivery.spare.route }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "f8521a30-9ca5-46e1-be4b-619438c1b80f",
+              "leftValue": "={{ $json.delivery.spare.capacity }}",
+              "rightValue": "={{ $json.delivery.parcels }}",
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        1776,
+        432
+      ],
+      "id": "52538e86-6842-4561-a6fb-9c61ec73847c",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "fieldsToSummarize": {
+          "values": [
+            {
+              "field": "delivery"
+            },
+            {
+              "aggregation": "sum",
+              "field": "delivery.parcels"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.summarize",
+      "typeVersion": 1.1,
+      "position": [
+        2000,
+        432
+      ],
+      "id": "1f8d3e8e-4caa-422f-baec-01c91549d935",
+      "name": "Summarize"
+    }
+  ],
+  "connections": {
+    "Start here": {
+      "main": [
+        [
+          {
+            "node": "Your account",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Your account": {
+      "main": [
+        [
+          {
+            "node": "Account fields ready?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Account fields ready?": {
+      "main": [
+        [
+          {
+            "node": "Fetch my deliveries",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read setup help",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch my deliveries": {
+      "main": [
+        [
+          {
+            "node": "Keep list and grace",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep list and grace": {
+      "main": [
+        [
+          {
+            "node": "One item per delivery",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One item per delivery": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Summarize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "pinData": {
+    "Fetch my deliveries": [
+      {
+        "assignment": {
+          "id": "20f13d31-ff10-470c-a6aa-940613debf88",
+          "version": 1,
+          "grace_minutes": 5,
+          "deliveries": [
+            {
+              "delivery_id": "f7b53019-99dc-4c5a-842d-98e91adfa884",
+              "route": "Pacific",
+              "promised_minute": 2773,
+              "estimated_minute": 2794,
+              "parcels": 26,
+              "spare": {
+                "route": "Arctic",
+                "ready": true,
+                "capacity": 32
+              }
+            },
+            {
+              "delivery_id": "04fc92d4-2d25-4308-88d9-f6b01f560c34",
+              "route": "Pacific",
+              "promised_minute": 524,
+              "estimated_minute": 541,
+              "parcels": 21,
+              "spare": null
+            },
+            {
+              "delivery_id": "96928d55-6fe6-48dc-89b9-b602aab2cf66",
+              "route": "Atlantic",
+              "promised_minute": 838,
+              "estimated_minute": 855,
+              "parcels": 3,
+              "spare": null
+            },
+            {
+              "delivery_id": "3283f6de-7676-4b3b-843f-2b3d349904a4",
+              "route": "Arctic",
+              "promised_minute": 793,
+              "estimated_minute": 811,
+              "parcels": 6,
+              "spare": {
+                "route": "Arctic",
+                "ready": false,
+                "capacity": 20
+              }
+            },
+            {
+              "delivery_id": "d508747d-01cf-4f7f-924d-28e0104d185b",
+              "route": "Atlantic",
+              "promised_minute": 2735,
+              "estimated_minute": 2758,
+              "parcels": 10,
+              "spare": {
+                "route": "Atlantic",
+                "ready": true,
+                "capacity": 18
+              }
+            },
+            {
+              "delivery_id": "80caabc8-bbd0-460d-bd8b-968f7b97a150",
+              "route": "Pacific",
+              "promised_minute": 2059,
+              "estimated_minute": 2061,
+              "parcels": 8,
+              "spare": {
+                "route": "Pacific",
+                "ready": true,
+                "capacity": 38
+              }
+            },
+            {
+              "delivery_id": "04cfb08d-0413-4669-8b82-46e9d9f48979",
+              "route": "Arctic",
+              "promised_minute": 1445,
+              "estimated_minute": 1444,
+              "parcels": 28,
+              "spare": {
+                "route": "Arctic",
+                "ready": true,
+                "capacity": 28
+              }
+            },
+            {
+              "delivery_id": "e0651f24-2445-4f93-b192-6dde62d31f37",
+              "route": "Arctic",
+              "promised_minute": 1926,
+              "estimated_minute": 1938,
+              "parcels": 4,
+              "spare": {
+                "route": "Arctic",
+                "ready": true,
+                "capacity": 6
+              }
+            },
+            {
+              "delivery_id": "13635088-d790-4a13-9a9f-3d6269356ab3",
+              "route": "Arctic",
+              "promised_minute": 2592,
+              "estimated_minute": 2611,
+              "parcels": 27,
+              "spare": {
+                "route": "Arctic",
+                "ready": true,
+                "capacity": 26
+              }
+            },
+            {
+              "delivery_id": "420b9f90-92ed-49b1-aff2-b72fe94c2cf8",
+              "route": "Atlantic",
+              "promised_minute": 1439,
+              "estimated_minute": 1445,
+              "parcels": 12,
+              "spare": {
+                "route": "Atlantic",
+                "ready": true,
+                "capacity": 12
+              }
+            },
+            {
+              "delivery_id": "2a2e6775-8cd1-455f-9c7e-5539fa41be31",
+              "route": "Atlantic",
+              "promised_minute": 2658,
+              "estimated_minute": 2661,
+              "parcels": 18,
+              "spare": {
+                "route": "Atlantic",
+                "ready": true,
+                "capacity": 32
+              }
+            },
+            {
+              "delivery_id": "4a45a184-a3db-42bc-8122-206984a7dcc0",
+              "route": "Pacific",
+              "promised_minute": 1165,
+              "estimated_minute": 1170,
+              "parcels": 29,
+              "spare": {
+                "route": "Pacific",
+                "ready": true,
+                "capacity": 31
+              }
+            }
+          ]
+        },
+        "startedAt": "2026-12-06T15:41:24.831Z"
+      }
+    ],
+    "Edit Fields": [
+      {
+        "grace_minutes": 5,
+        "delivery": {
+          "delivery_id": "f7b53019-99dc-4c5a-842d-98e91adfa884",
+          "route": "Pacific",
+          "promised_minute": 2773,
+          "estimated_minute": 2794,
+          "parcels": 26,
+          "spare": {
+            "route": "Arctic",
+            "ready": true,
+            "capacity": 32
+          }
+        },
+        "delay": 21
+      },
+      {
+        "grace_minutes": 5,
+        "delivery": {
+          "delivery_id": "04fc92d4-2d25-4308-88d9-f6b01f560c34",
+          "route": "Pacific",
+          "promised_minute": 524,
+          "estimated_minute": 541,
+          "parcels": 21,
+          "spare": null
+        },
+        "delay": 17
+      },
+      {
+        "grace_minutes": 5,
+        "delivery": {
+          "delivery_id": "96928d55-6fe6-48dc-89b9-b602aab2cf66",
+          "route": "Atlantic",
+          "promised_minute": 838,
+          "estimated_minute": 855,
+          "parcels": 3,
+          "spare": null
+        },
+        "delay": 17
+      },
+      {
+        "grace_minutes": 5,
+        "delivery": {
+          "delivery_id": "3283f6de-7676-4b3b-843f-2b3d349904a4",
+          "route": "Arctic",
+          "promised_minute": 793,
+          "estimated_minute": 811,
+          "parcels": 6,
+          "spare": {
+            "route": "Arctic",
+            "ready": false,
+            "capacity": 20
+          }
+        },
+        "delay": 18
+      },
+      {
+        "grace_minutes": 5,
+        "delivery": {
+          "delivery_id": "d508747d-01cf-4f7f-924d-28e0104d185b",
+          "route": "Atlantic",
+          "promised_minute": 2735,
+          "estimated_minute": 2758,
+          "parcels": 10,
+          "spare": {
+            "route": "Atlantic",
+            "ready": true,
+            "capacity": 18
+          }
+        },
+        "delay": 23
+      },
+      {
+        "grace_minutes": 5,
+        "delivery": {
+          "delivery_id": "80caabc8-bbd0-460d-bd8b-968f7b97a150",
+          "route": "Pacific",
+          "promised_minute": 2059,
+          "estimated_minute": 2061,
+          "parcels": 8,
+          "spare": {
+            "route": "Pacific",
+            "ready": true,
+            "capacity": 38
+          }
+        },
+        "delay": 2
+      },
+      {
+        "grace_minutes": 5,
+        "delivery": {
+          "delivery_id": "04cfb08d-0413-4669-8b82-46e9d9f48979",
+          "route": "Arctic",
+          "promised_minute": 1445,
+          "estimated_minute": 1444,
+          "parcels": 28,
+          "spare": {
+            "route": "Arctic",
+            "ready": true,
+            "capacity": 28
+          }
+        },
+        "delay": -1
+      },
+      {
+        "grace_minutes": 5,
+        "delivery": {
+          "delivery_id": "e0651f24-2445-4f93-b192-6dde62d31f37",
+          "route": "Arctic",
+          "promised_minute": 1926,
+          "estimated_minute": 1938,
+          "parcels": 4,
+          "spare": {
+            "route": "Arctic",
+            "ready": true,
+            "capacity": 6
+          }
+        },
+        "delay": 12
+      },
+      {
+        "grace_minutes": 5,
+        "delivery": {
+          "delivery_id": "13635088-d790-4a13-9a9f-3d6269356ab3",
+          "route": "Arctic",
+          "promised_minute": 2592,
+          "estimated_minute": 2611,
+          "parcels": 27,
+          "spare": {
+            "route": "Arctic",
+            "ready": true,
+            "capacity": 26
+          }
+        },
+        "delay": 19
+      },
+      {
+        "grace_minutes": 5,
+        "delivery": {
+          "delivery_id": "420b9f90-92ed-49b1-aff2-b72fe94c2cf8",
+          "route": "Atlantic",
+          "promised_minute": 1439,
+          "estimated_minute": 1445,
+          "parcels": 12,
+          "spare": {
+            "route": "Atlantic",
+            "ready": true,
+            "capacity": 12
+          }
+        },
+        "delay": 6
+      },
+      {
+        "grace_minutes": 5,
+        "delivery": {
+          "delivery_id": "2a2e6775-8cd1-455f-9c7e-5539fa41be31",
+          "route": "Atlantic",
+          "promised_minute": 2658,
+          "estimated_minute": 2661,
+          "parcels": 18,
+          "spare": {
+            "route": "Atlantic",
+            "ready": true,
+            "capacity": 32
+          }
+        },
+        "delay": 3
+      },
+      {
+        "grace_minutes": 5,
+        "delivery": {
+          "delivery_id": "4a45a184-a3db-42bc-8122-206984a7dcc0",
+          "route": "Pacific",
+          "promised_minute": 1165,
+          "estimated_minute": 1170,
+          "parcels": 29,
+          "spare": {
+            "route": "Pacific",
+            "ready": true,
+            "capacity": 31
+          }
+        },
+        "delay": 5
+      }
+    ]
+  },
+  "meta": {
+    "instanceId": "1a1f57ec2a2da833e112999d86f7d337d8347efc10e2e2a4dab8d5b310dec682"
+  }
+}
