@@ -1,0 +1,469 @@
+{
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "6d38b41d-1408-44e3-a6bc-e83ea752022a",
+      "name": "Start here",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        80,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c13-field-username",
+              "name": "username",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "c13-field-participantKey",
+              "name": "participantKey",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "4fd42a3f-1d54-43e7-abab-66c141043efc",
+      "name": "Your account",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        304,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "both-fields",
+              "leftValue": "={{ !!$json.username.trim() && !!$json.participantKey.trim() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "9dbf6cf2-2d9c-435e-9223-85f3dac2f2a4",
+      "name": "Both fields filled?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        528,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://marketing.app.n8n.cloud/webhook/cwc/challenge-13/data",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-cwc-username",
+              "value": "={{ $json.username.trim() }}"
+            },
+            {
+              "name": "x-cwc-key",
+              "value": "={{ $json.participantKey.trim() }}"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "b74950a2-6d35-496b-969d-e96b41a07544",
+      "name": "Fetch my orders",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        784,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "assignment.orders",
+        "options": {}
+      },
+      "id": "3ed21484-8078-49c7-ba89-a6f9fc813b77",
+      "name": "Split orders",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        1008,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c13-field-next_step",
+              "name": "next_step",
+              "value": "Open the weekly challenge site to register or connect. Enter your username and participant key in Your account, then run when you are ready to start.",
+              "type": "string"
+            },
+            {
+              "id": "c13-field-challenge",
+              "name": "challenge",
+              "value": "https://marketing.app.n8n.cloud/webhook/cwc/site",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d0e1dbe1-7767-4096-9480-c3e31aa6c48e",
+      "name": "Read setup help",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        784,
+        496
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## The Supply Desk\n**Community Weekly Challenge 13 · Season 4**\n\nBuild an n8n workflow for a team packing office supplies. How many orders are ready, and how many units should they pack?\n\n[Open the task](https://marketing.app.n8n.cloud/webhook/cwc/site#task) · [FAQ](https://marketing.app.n8n.cloud/webhook/cwc/site#faq)",
+        "height": 240,
+        "width": 320,
+        "color": 4
+      },
+      "id": "4b43a457-fc1a-49e4-a6c4-167be6df9a23",
+      "name": "Welcome to the Supply Desk",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Set up before starting\nRegister or connect on the [account panel](https://marketing.app.n8n.cloud/webhook/cwc/site#connect). Fill in both values in **Your account**. A blank or partial run shows setup help without fetching data.\n\nThe first successful personal fetch starts your timer.",
+        "height": 240,
+        "width": 360,
+        "color": 5
+      },
+      "id": "37e73b01-4893-4f2c-80f2-decf7262c858",
+      "name": "Set up before starting",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        336,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Read the records\nThe fetch returns your personal batch. Split orders produces one item per revision. Check the [field guide](https://marketing.app.n8n.cloud/webhook/cwc/site#task) for the order ID, numeric revision, status and item list. A revision replaces the whole order.\n\nAdd your own steps after **Split orders**.",
+        "height": 240,
+        "width": 420,
+        "color": 6
+      },
+      "id": "349c36dc-7dbd-4367-a890-273df5b72c67",
+      "name": "Read the order records",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Hand it in\nEnter **Ready orders** and **Total units** on the [Submit page](https://marketing.app.n8n.cloud/webhook/cwc/site#submit). Save a copy with the account fields cleared. Remove pinned data and credential references, then export the workflow JSON from n8n.\n\nAfter uploading, open [My result](https://marketing.app.n8n.cloud/webhook/cwc/site#result) for your receipt.",
+        "height": 240,
+        "width": 360,
+        "color": 3
+      },
+      "id": "2134f6bb-979e-42db-a619-3c9afcbbb70e",
+      "name": "Submit your workflow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1168,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "order_id"
+            },
+            {
+              "fieldName": "revision",
+              "order": "descending"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        1232,
+        288
+      ],
+      "id": "355cf734-2ff6-4bfc-897f-fdb99daefa18",
+      "name": "Sort"
+    },
+    {
+      "parameters": {
+        "compare": "selectedFields",
+        "fieldsToCompare": "order_id",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        1456,
+        288
+      ],
+      "id": "0bf6c10a-218d-42bf-b0e7-a93f559925fa",
+      "name": "Remove Duplicates"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "16b1bc88-9baa-4bb1-a1dc-603247b4f849",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "ready",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        1680,
+        288
+      ],
+      "id": "91d265dc-0938-4202-98f9-62dac237c0ab",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "fieldsToSummarize": {
+          "values": [
+            {
+              "field": "order_id"
+            },
+            {
+              "aggregation": "sum",
+              "field": "items[0].units"
+            },
+            {
+              "aggregation": "sum",
+              "field": "items[1].units"
+            },
+            {
+              "aggregation": "sum",
+              "field": "items[2].units"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.summarize",
+      "typeVersion": 1.1,
+      "position": [
+        1904,
+        288
+      ],
+      "id": "efa992bb-75d2-405d-8f3c-d8a828db9334",
+      "name": "Summarize"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3ac7a610-22d5-4704-9bd2-dff3e1ef6e68",
+              "name": "order",
+              "value": "={{ $json.count_order_id }}",
+              "type": "number"
+            },
+            {
+              "id": "32b6e750-3c72-400d-9787-755ea757acf8",
+              "name": "unit",
+              "value": "={{ $json.sum_items0_units + $json.sum_items1_units + $json.sum_items2_units }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2128,
+        288
+      ],
+      "id": "06630103-6332-4a79-b06b-44410ceacae3",
+      "name": "Edit Fields"
+    }
+  ],
+  "connections": {
+    "Start here": {
+      "main": [
+        [
+          {
+            "node": "Your account",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Your account": {
+      "main": [
+        [
+          {
+            "node": "Both fields filled?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Both fields filled?": {
+      "main": [
+        [
+          {
+            "node": "Fetch my orders",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read setup help",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch my orders": {
+      "main": [
+        [
+          {
+            "node": "Split orders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split orders": {
+      "main": [
+        [
+          {
+            "node": "Sort",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sort": {
+      "main": [
+        [
+          {
+            "node": "Remove Duplicates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove Duplicates": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Summarize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "instanceId": "1a1f57ec2a2da833e112999d86f7d337d8347efc10e2e2a4dab8d5b310dec682"
+  }
+}
