@@ -1,0 +1,311 @@
+{
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "1588bd51-8069-43de-98da-51d6df8d6b5e",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "c1951a89-fd51-41f4-834c-1a9043629f6a",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "arrival_context",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        416,
+        -112
+      ],
+      "id": "24183a4a-c4a5-4d2e-a2e7-5452e36e9339",
+      "name": "Split Arrival"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "train_options",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        400,
+        160
+      ],
+      "id": "2243d0f1-74ba-4151-aa22-9eb6fd818c24",
+      "name": "Split Departure"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "fieldsToMatchString": "station",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        688,
+        -16
+      ],
+      "id": "e1135f53-34d2-4b1c-bef3-5d7aab5da1f6",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "88423a40-a394-4e02-b849-f9ddbe247a95",
+              "name": "wait",
+              "value": "={{ $json.departure_time.split(':')[0] * 60 + Number($json.departure_time.split(':')[1]) - $json.arrival_time.split(':')[0] * 60 - Number($json.arrival_time.split(':')[1]) }}",
+              "type": "number"
+            },
+            {
+              "id": "fcb18117-0a20-4b52-853f-e858c3c6b557",
+              "name": "test",
+              "value": "={{ $json.departure_time.split(':')[0] * 60 + Number($json.departure_time.split(':')[1]) }}",
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {
+          "ignoreConversionErrors": true
+        }
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        912,
+        -16
+      ],
+      "id": "8fc54452-454d-4d9a-af9a-d97c86bb7e03",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "ba893d58-f8ff-4fef-a7a9-1a6bcbdf07da",
+              "leftValue": "={{ $json.wait }}",
+              "rightValue": 5,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            },
+            {
+              "id": "89da648c-307f-4c19-aa07-dcafbe499a05",
+              "leftValue": "={{ $json.wait }}",
+              "rightValue": 30,
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        1136,
+        -16
+      ],
+      "id": "4468cd27-9fee-46ec-8dff-76eadba839c8",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "wait"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        1360,
+        -16
+      ],
+      "id": "06cd63db-c221-4cf8-b6ce-9a4d62d074de",
+      "name": "Sort"
+    },
+    {
+      "parameters": {
+        "compare": "selectedFields",
+        "fieldsToCompare": "station",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        1584,
+        -16
+      ],
+      "id": "c1b6f161-c0fa-4dad-9c68-f185aea01756",
+      "name": "Remove Duplicates"
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Split Arrival",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Split Departure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Arrival": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Departure": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Sort",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sort": {
+      "main": [
+        [
+          {
+            "node": "Remove Duplicates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {
+    "Edit Fields": [
+      {
+        "question": "Which train?",
+        "arrival_context": [
+          {
+            "station": "ASH",
+            "arrival_time": "08:00",
+            "instruction": "Pick the first train you can catch."
+          }
+        ],
+        "train_options": [
+          {
+            "departure_time": "08:03",
+            "station": "ASH"
+          },
+          {
+            "departure_time": "08:07",
+            "station": "BAY"
+          },
+          {
+            "departure_time": "08:12",
+            "station": "ASH"
+          },
+          {
+            "departure_time": "08:21",
+            "station": "ASH"
+          }
+        ],
+        "footer_instruction": "Look for the same station and a wait of 5 to 30 minutes."
+      }
+    ]
+  },
+  "meta": {
+    "instanceId": "1a1f57ec2a2da833e112999d86f7d337d8347efc10e2e2a4dab8d5b310dec682"
+  }
+}
