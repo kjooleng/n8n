@@ -1,0 +1,1005 @@
+{
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "cd894fd4-1fb0-40e4-9b21-bfd7dbb2a335",
+      "name": "Start here",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -752,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c14-username",
+              "name": "username",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "c14-participantKey",
+              "name": "participantKey",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "98930b51-2727-42ad-976c-b20eed6d9330",
+      "name": "Your account",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -528,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "both-fields",
+              "leftValue": "={{ !!$json.username.trim() && !!$json.participantKey.trim() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "1ff422a5-825c-41c7-8899-0193610019dd",
+      "name": "Both fields filled?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -448,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://marketing.app.n8n.cloud/webhook/cwc/challenge-14/data",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-cwc-username",
+              "value": "={{ $('Your account').first().json.username.trim() }}"
+            },
+            {
+              "name": "x-cwc-key",
+              "value": "={{ $('Your account').first().json.participantKey.trim() }}"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "311e7239-62dd-4f5c-915c-7909263c44f8",
+      "name": "Fetch my timetable",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        400,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c14-next_step",
+              "name": "next_step",
+              "value": "Open the task and try the untimed example. Register or reconnect. Enter both values in Your account when you are ready to start.",
+              "type": "string"
+            },
+            {
+              "id": "c14-task",
+              "name": "task",
+              "value": "https://marketing.app.n8n.cloud/webhook/cwc/site#task",
+              "type": "string"
+            },
+            {
+              "id": "c14-example",
+              "name": "example",
+              "value": "https://marketing.app.n8n.cloud/webhook/cwc/site#example",
+              "type": "string"
+            },
+            {
+              "id": "c14-registration",
+              "name": "registration",
+              "value": "https://marketing.app.n8n.cloud/webhook/cwc/site?view=register",
+              "type": "string"
+            },
+            {
+              "id": "c14-connect",
+              "name": "connect",
+              "value": "https://marketing.app.n8n.cloud/webhook/cwc/site#connect",
+              "type": "string"
+            },
+            {
+              "id": "c14-faq",
+              "name": "faq",
+              "value": "https://marketing.app.n8n.cloud/webhook/cwc/site#faq",
+              "type": "string"
+            },
+            {
+              "id": "c14-recover_key",
+              "name": "recover_key",
+              "value": "https://marketing.app.n8n.cloud/webhook/cwc/site?view=reset",
+              "type": "string"
+            },
+            {
+              "id": "c14-timer",
+              "name": "timer",
+              "value": "The first successful personal timetable fetch starts your run. Reading the rules and checking availability are untimed.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a597b3ff-4268-4aa8-9ade-6bdb3d3b3440",
+      "name": "Read setup help",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -192,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "assignment.arrivals",
+        "options": {}
+      },
+      "id": "ec27e27e-8b2f-4e33-b0da-17c9b5717278",
+      "name": "Split arrivals",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        640,
+        16
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "assignment.departures",
+        "options": {}
+      },
+      "id": "3f65c854-7091-4881-854a-ea3590385c81",
+      "name": "Split departures",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        640,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://marketing.app.n8n.cloud/webhook/cwc/challenge-14/bootstrap",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "f82e4892-1a0f-4c8e-be2b-2d6bac05051c",
+      "name": "Check challenge window",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -176,
+        304
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c14-open",
+              "leftValue": "={{ $json.challenge_id === 'challenge-14' && $json.season_id === 'season-4' && $json.public_participation === true && ($json.state === undefined || $json.state === 'open') }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "0a51e6f7-1ca9-4664-b12b-3ae76b904882",
+      "name": "C14 open?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        32,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c14-status",
+              "name": "status",
+              "value": "Challenge 14 is unavailable. This run did not fetch any personal data. Check the current challenge and deadline on the website.",
+              "type": "string"
+            },
+            {
+              "id": "c14-challenge",
+              "name": "challenge",
+              "value": "https://marketing.app.n8n.cloud/webhook/cwc/site",
+              "type": "string"
+            },
+            {
+              "id": "c14-faq",
+              "name": "faq",
+              "value": "https://marketing.app.n8n.cloud/webhook/cwc/site#faq",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "bcca38d7-baa6-416e-be52-21f00a1521b6",
+      "name": "Check the schedule",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        544
+      ]
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "arrive_min"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6a774e52-c52a-44b7-991c-b715309ab975",
+      "name": "Sort arrivals",
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        880,
+        16
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c14-arrival_time",
+              "name": "arrival_time",
+              "value": "={{ String(Math.floor($json.arrive_min / 60)).padStart(2, '0') + ':' + String($json.arrive_min % 60).padStart(2, '0') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "60e263a4-c6a4-435d-8326-22c9a9d5a5ab",
+      "name": "Show arrival time",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1120,
+        16
+      ]
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "depart_min"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "909b6623-5c9f-471e-ad19-0f21130804a8",
+      "name": "Sort departures",
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        880,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c14-departure_time",
+              "name": "departure_time",
+              "value": "={{ String(Math.floor($json.depart_min / 60)).padStart(2, '0') + ':' + String($json.depart_min % 60).padStart(2, '0') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "82bff390-943d-4146-a850-1bae6d05f9fb",
+      "name": "Show departure time",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1120,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## The Connection Board\n**Community Weekly Challenge 14**\n\nEach week, the n8n community builds a workflow to solve a practical puzzle. This week, help passengers catch their next train.\n\nBuild your own solution with native n8n nodes. No Code nodes, AI assistance or shared solutions.\n\n[Read the task](https://marketing.app.n8n.cloud/webhook/cwc/site#task) · [Try the example](https://marketing.app.n8n.cloud/webhook/cwc/site#example) · [FAQ](https://marketing.app.n8n.cloud/webhook/cwc/site#faq)",
+        "height": 304,
+        "width": 416,
+        "color": 4
+      },
+      "id": "b125ba6a-d9d9-4e2f-b92a-3ecf0521a595",
+      "name": "About the weekly challenge",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -864,
+        -368
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Join the challenge\nRun with blank fields to see **Read setup help**. You can explore the example without starting the timer.\n\n[Register](https://marketing.app.n8n.cloud/webhook/cwc/site?view=register) or [connect](https://marketing.app.n8n.cloud/webhook/cwc/site#connect). In **Your account**, enter your username and participant key. Keep your key private.\n\nRun the workflow when you are ready to start.",
+        "height": 304,
+        "width": 416,
+        "color": 5
+      },
+      "id": "fc017de4-66a4-4e5a-85b7-ec836a4f6a95",
+      "name": "Prepare your run",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -432,
+        -368
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Get your timetable\nThe first request checks whether C14 is open. It sends no participant key. If C14 is unavailable, open **Check the schedule**.\n\n**Your first successful personal fetch starts the clock**, here or on the site. Fetching again returns the same timetable and start time.\n\nYou get 12 arrivals and 18 departures. Times are minutes after midnight.",
+        "height": 304,
+        "width": 416,
+        "color": 6
+      },
+      "id": "1a16676a-e294-4b9c-bce8-d0d273b1ee03",
+      "name": "Know when timing starts",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -368
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. Find the next train\nFor each arrival, choose the earliest departure at the same station **5 to 30 minutes later**. Both limits count.\n\nAn 08:00 arrival cannot catch 08:03. If 08:12 and 08:21 both qualify, count 08:12 once and add 12 minutes.\n\nSkip arrivals with no match. Two arrivals may share a departure.",
+        "height": 304,
+        "width": 416,
+        "color": 2
+      },
+      "id": "646ba2eb-8fa3-47ef-84fd-369b1cfeff8c",
+      "name": "Match trains at one station",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        432,
+        -368
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 4. Finish and submit\nContinue from the two **Show** nodes. Count matched arrivals and add their waits using **arrive_min** and **depart_min**.\n\nIn a copy, clear both account values, credentials, pinned data and static data. Choose **Export JSON**.\n\n[Submit your file and both totals](https://marketing.app.n8n.cloud/webhook/cwc/site#submit). Check [My result](https://marketing.app.n8n.cloud/webhook/cwc/site#result) for the receipt and your place on the [leaderboard](https://marketing.app.n8n.cloud/webhook/cwc/site#leaderboard).",
+        "height": 304,
+        "width": 416,
+        "color": 3
+      },
+      "id": "ff3e5a1e-46fe-43a8-8098-51497c1d7cbc",
+      "name": "Complete the challenge",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        864,
+        -368
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "fieldsToMatchString": "station",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1376,
+        112
+      ],
+      "id": "548e380d-52e1-4244-b4d1-ea1fa6a42edf",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "88423a40-a394-4e02-b849-f9ddbe247a95",
+              "name": "wait",
+              "value": "={{ $json.depart_min - $json.arrive_min }}",
+              "type": "number"
+            },
+            {
+              "id": "adccae9d-58f4-4c07-beb8-5232405f6a96",
+              "name": "test",
+              "value": "={{ $json.departure_time.split(':')[0] * 60 + Number($json.departure_time.split(':')[1]) - $json.arrival_time.split(':')[0] * 60 - Number($json.arrival_time.split(':')[1]) }}",
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {
+          "ignoreConversionErrors": true
+        }
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1568,
+        112
+      ],
+      "id": "1c114a9b-85c7-427d-9068-c07eea19394f",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "ba893d58-f8ff-4fef-a7a9-1a6bcbdf07da",
+              "leftValue": "={{ $json.wait }}",
+              "rightValue": 5,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            },
+            {
+              "id": "89da648c-307f-4c19-aa07-dcafbe499a05",
+              "leftValue": "={{ $json.wait }}",
+              "rightValue": 30,
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        1760,
+        112
+      ],
+      "id": "ebc09401-2713-4a66-8e90-6a240e3ff337",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "arrival_id"
+            },
+            {
+              "fieldName": "wait"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        1936,
+        112
+      ],
+      "id": "2fb2286a-2eb0-4e76-a7a0-4fc763adcc21",
+      "name": "Sort"
+    },
+    {
+      "parameters": {
+        "compare": "selectedFields",
+        "fieldsToCompare": "arrival_id",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        2160,
+        112
+      ],
+      "id": "8272b330-5ab4-4055-b5c7-7e77757467cc",
+      "name": "Remove Duplicates"
+    },
+    {
+      "parameters": {
+        "fieldsToSummarize": {
+          "values": [
+            {
+              "field": "arrival_id"
+            },
+            {
+              "aggregation": "sum",
+              "field": "wait"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.summarize",
+      "typeVersion": 1.1,
+      "position": [
+        2416,
+        112
+      ],
+      "id": "931891e5-b113-4058-b4aa-8056cc332c34",
+      "name": "Summarize"
+    }
+  ],
+  "connections": {
+    "Start here": {
+      "main": [
+        [
+          {
+            "node": "Your account",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Your account": {
+      "main": [
+        [
+          {
+            "node": "Fetch my timetable",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Both fields filled?": {
+      "main": [
+        [
+          {
+            "node": "Check challenge window",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read setup help",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch my timetable": {
+      "main": [
+        [
+          {
+            "node": "Split arrivals",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Split departures",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split arrivals": {
+      "main": [
+        [
+          {
+            "node": "Sort arrivals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split departures": {
+      "main": [
+        [
+          {
+            "node": "Sort departures",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check challenge window": {
+      "main": [
+        [
+          {
+            "node": "C14 open?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "C14 open?": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Check the schedule",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sort arrivals": {
+      "main": [
+        [
+          {
+            "node": "Show arrival time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Show arrival time": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sort departures": {
+      "main": [
+        [
+          {
+            "node": "Show departure time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Show departure time": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Sort",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sort": {
+      "main": [
+        [
+          {
+            "node": "Remove Duplicates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove Duplicates": {
+      "main": [
+        [
+          {
+            "node": "Summarize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {
+    "Fetch my timetable": [
+      {
+        "assignment": {
+          "arrivals": [
+            {
+              "arrival_id": "A-3f5335a8da49",
+              "station": "ASH",
+              "arrive_min": 877
+            },
+            {
+              "arrival_id": "A-443063c091ff",
+              "station": "ASH",
+              "arrive_min": 755
+            },
+            {
+              "arrival_id": "A-09284a3a0fe9",
+              "station": "BAY",
+              "arrive_min": 426
+            },
+            {
+              "arrival_id": "A-410e6c668fa8",
+              "station": "ELM",
+              "arrive_min": 1045
+            },
+            {
+              "arrival_id": "A-836272a61655",
+              "station": "ASH",
+              "arrive_min": 441
+            },
+            {
+              "arrival_id": "A-98922452ea3d",
+              "station": "ELM",
+              "arrive_min": 466
+            },
+            {
+              "arrival_id": "A-91455d3e407d",
+              "station": "ELM",
+              "arrive_min": 765
+            },
+            {
+              "arrival_id": "A-11dbf4d214fb",
+              "station": "BAY",
+              "arrive_min": 754
+            },
+            {
+              "arrival_id": "A-4bd514187c9b",
+              "station": "ASH",
+              "arrive_min": 748
+            },
+            {
+              "arrival_id": "A-0645bf19e212",
+              "station": "BAY",
+              "arrive_min": 613
+            },
+            {
+              "arrival_id": "A-ca4e9d5161d5",
+              "station": "BAY",
+              "arrive_min": 1019
+            },
+            {
+              "arrival_id": "A-e26d8708827e",
+              "station": "ELM",
+              "arrive_min": 595
+            }
+          ],
+          "departures": [
+            {
+              "departure_id": "D-93c540bc06ea",
+              "station": "BAY",
+              "depart_min": 1047
+            },
+            {
+              "departure_id": "D-6ac206f9041c",
+              "station": "ELM",
+              "depart_min": 770
+            },
+            {
+              "departure_id": "D-7f3467d4d066",
+              "station": "BAY",
+              "depart_min": 784
+            },
+            {
+              "departure_id": "D-c023e618a89b",
+              "station": "ASH",
+              "depart_min": 913
+            },
+            {
+              "departure_id": "D-700dcc2693a0",
+              "station": "ASH",
+              "depart_min": 770
+            },
+            {
+              "departure_id": "D-8ca7f6e06442",
+              "station": "ASH",
+              "depart_min": 619
+            },
+            {
+              "departure_id": "D-935a7526cf80",
+              "station": "BAY",
+              "depart_min": 914
+            },
+            {
+              "departure_id": "D-498e74a34dc5",
+              "station": "ASH",
+              "depart_min": 1205
+            },
+            {
+              "departure_id": "D-1b2bf45d9a56",
+              "station": "ASH",
+              "depart_min": 442
+            },
+            {
+              "departure_id": "D-155866530531",
+              "station": "ELM",
+              "depart_min": 468
+            },
+            {
+              "departure_id": "D-82ec5a1ff3e7",
+              "station": "BAY",
+              "depart_min": 614
+            },
+            {
+              "departure_id": "D-b0f3df9b9b9c",
+              "station": "ELM",
+              "depart_min": 767
+            },
+            {
+              "departure_id": "D-ff35aeda070e",
+              "station": "ELM",
+              "depart_min": 597
+            },
+            {
+              "departure_id": "D-90647c5aca19",
+              "station": "ELM",
+              "depart_min": 1049
+            },
+            {
+              "departure_id": "D-938494894400",
+              "station": "BAY",
+              "depart_min": 1213
+            },
+            {
+              "departure_id": "D-92419fc2832f",
+              "station": "BAY",
+              "depart_min": 464
+            },
+            {
+              "departure_id": "D-bc58fabf820d",
+              "station": "ELM",
+              "depart_min": 773
+            },
+            {
+              "departure_id": "D-ad27629380a5",
+              "station": "ASH",
+              "depart_min": 1067
+            }
+          ]
+        },
+        "startedAt": "2026-12-16T16:57:06.791Z"
+      }
+    ],
+    "Check challenge window": [
+      {
+        "state": "open",
+        "public_participation": true,
+        "challenge_id": "challenge-14",
+        "season_id": "season-4",
+        "opens_at": "2026-12-14T09:53:22.495Z",
+        "closes_at": "2026-12-20T18:29:00.000Z",
+        "title": "The Connection Board",
+        "timing_policy": "server_first_processes_submission"
+      }
+    ]
+  },
+  "meta": {
+    "instanceId": "1a1f57ec2a2da833e112999d86f7d337d8347efc10e2e2a4dab8d5b310dec682"
+  }
+}
