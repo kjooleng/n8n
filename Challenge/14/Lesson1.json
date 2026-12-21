@@ -1,0 +1,190 @@
+{
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "cabd2540-2021-4a07-8550-0d7e8f21dd32",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        240,
+        0
+      ],
+      "id": "be8ca108-3c5b-46a3-b78d-e0264dbce3c4",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "arrival",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        464,
+        -160
+      ],
+      "id": "21b11e0e-8ea5-44e1-a14a-27f09753b08c",
+      "name": "Arrival"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "departure",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        464,
+        128
+      ],
+      "id": "7b49f1bc-069d-4c06-ba2f-ff06ac06b2d5",
+      "name": "Departure"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "fieldsToMatchString": "station",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.3,
+      "position": [
+        704,
+        0
+      ],
+      "id": "cae78ab3-1bbc-4506-a3e8-1a8767ecbcb5",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c8dd8d90-571a-4e0e-a726-869ba302c723",
+              "name": "wait",
+              "value": "={{ $json.departure_time.split(':')[0] * 60 + Number($json.departure_time.split(':')[1]) - $json.arrival_time.split(':')[0] * 60 + Number($json.arrival_time.split(':')[1]) }}",
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        928,
+        0
+      ],
+      "id": "daefffd5-f159-40fd-81bd-172fd708b91f",
+      "name": "Edit Fields1"
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Arrival",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Departure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Arrival": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Departure": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {
+    "Edit Fields": [
+      {
+        "arrival": [
+          {
+            "station": "ASH",
+            "arrival_time": "08:00"
+          }
+        ],
+        "departure": [
+          {
+            "departure_time": "08:03",
+            "station": "ASH"
+          },
+          {
+            "departure_time": "08:07",
+            "station": "BAY"
+          },
+          {
+            "departure_time": "08:12",
+            "station": "ASH"
+          },
+          {
+            "departure_time": "08:21",
+            "station": "ASH"
+          }
+        ]
+      }
+    ]
+  },
+  "meta": {
+    "instanceId": "1a1f57ec2a2da833e112999d86f7d337d8347efc10e2e2a4dab8d5b310dec682"
+  }
+}
