@@ -1,0 +1,769 @@
+{
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a17e5421-c141-4ae3-b81b-517ee5d23e6c",
+      "name": "Start here",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -768,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c15-username",
+              "name": "username",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "c15-participantKey",
+              "name": "participantKey",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5a2c3ee6-c896-4cdd-bc3c-71f9423a3001",
+      "name": "Your account",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -544,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://marketing.app.n8n.cloud/webhook/cwc/challenge-15/data",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-cwc-username",
+              "value": "={{ $('Your account').first().json.username.trim() }}"
+            },
+            {
+              "name": "x-cwc-key",
+              "value": "={{ $('Your account').first().json.participantKey.trim() }}"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "bf4cc870-3747-43fc-93f3-c02ec3757fb0",
+      "name": "Fetch my tracks",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        400,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c15-started_at",
+              "name": "started_at",
+              "value": "={{ $json.startedAt }}",
+              "type": "string"
+            },
+            {
+              "id": "c15-track_count",
+              "name": "track_count",
+              "value": "={{ $json.assignment.tracks.length }}",
+              "type": "number"
+            },
+            {
+              "id": "c15-continue_from",
+              "name": "continue_from",
+              "value": "Solution built: Filter cleared -> Rank (votes, track_id) -> Pick winner per artist -> Compute totals",
+              "type": "string"
+            },
+            {
+              "id": "c15-progress",
+              "name": "progress",
+              "value": "https://marketing.app.n8n.cloud/webhook/cwc/site#result",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "08d4e931-d52d-4797-bcb8-77b812e21e46",
+      "name": "Run summary",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        640,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "assignment.tracks",
+        "options": {}
+      },
+      "id": "74e7446e-3e9f-4bb7-b9cf-ad3787cc0754",
+      "name": "Split tracks",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        640,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "artist_id"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6b8d99f0-b310-49ba-9a30-412a912893a9",
+      "name": "Sort by artist",
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        880,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c15-duration",
+              "name": "duration",
+              "value": "={{ Math.floor($json.seconds / 60) + ':' + String($json.seconds % 60).padStart(2, '0') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "419858fb-0834-4f96-ad02-652d5ff481ea",
+      "name": "Track durations",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1120,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## The Midnight Mix\n**n8n Community Weekly Challenge 15 · Season 4**\n\nEach week, the community solves a puzzle in n8n. Tonight you’re on the radio. Turn 24 listener requests into a playlist with at most one song per artist.\n\nUse native nodes. No Code nodes, AI assistance or shared solutions.\n\n[Read the task](https://marketing.app.n8n.cloud/webhook/cwc/site#task) · [Try the example](https://marketing.app.n8n.cloud/webhook/cwc/site#example) · [FAQ](https://marketing.app.n8n.cloud/webhook/cwc/site#faq)",
+        "height": 256,
+        "width": 416,
+        "color": 4
+      },
+      "id": "530165cd-38f3-44ec-9ce2-7891a4ebf253",
+      "name": "About the weekly challenge",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -864,
+        -288
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Set up your run\nRun with both fields blank to open **Read setup help**. You can explore the example and build your workflow before the timer starts.\n\n[Register](https://marketing.app.n8n.cloud/webhook/cwc/site?view=register) or [connect your account](https://marketing.app.n8n.cloud/webhook/cwc/site#connect). In **Your account**, enter your community username and participant key. Keep the key private.\n\nRun again when you’re ready to start.",
+        "height": 256,
+        "width": 416,
+        "color": 5
+      },
+      "id": "8b10e2a4-228a-4492-9ca5-d0a8a60bf098",
+      "name": "Join the challenge",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -432,
+        -288
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Fetch your tracks\n**Check C15** checks whether the challenge is open without sending your account details.\n\n**Your first successful personal fetch starts the timer**, here or on the [challenge site](https://marketing.app.n8n.cloud/webhook/cwc/site#run). Fetching again returns the same 24 tracks and start time.\n\nOpen **Run summary** to see the start time and track count.",
+        "height": 256,
+        "width": 416,
+        "color": 6
+      },
+      "id": "5d4ce295-26c3-4910-8b24-7743bcb0ede8",
+      "name": "Know when timing starts",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -288
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. Pick the playlist\nContinue after **Track durations**. First keep only tracks where **cleared** is true.\n\nFor each **artist_id**, pick the track with the most **votes**. If votes tie, choose the smaller numeric **track_id**. For example, 2 beats 10.\n\nSkip artists with no cleared tracks.",
+        "height": 256,
+        "width": 416,
+        "color": 2
+      },
+      "id": "ff1e6d4d-7dc7-4484-b321-ad6b07c7acfb",
+      "name": "Playlist rules",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        432,
+        -288
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 4. Submit two totals\nAdd up **votes** and **seconds** for the selected tracks. Use whole seconds for airtime.\n\nIn a copy, clear both account fields, credentials, pinned data and static data. Choose **Export JSON**.\n\n[Submit your file and totals](https://marketing.app.n8n.cloud/webhook/cwc/site#submit). Check [My result](https://marketing.app.n8n.cloud/webhook/cwc/site#result) for your receipt and the [leaderboard](https://marketing.app.n8n.cloud/webhook/cwc/site#leaderboard) for your rank.",
+        "height": 256,
+        "width": 416,
+        "color": 3
+      },
+      "id": "ad6f7f5f-66af-4b92-a767-e885f8c95a80",
+      "name": "Export and submit",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        864,
+        -288
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.cleared }}",
+              "operator": {
+                "operation": "true",
+                "type": "boolean"
+              },
+              "rightValue": true,
+              "id": "923e3c39-c971-48e4-a534-0a645f1f999a"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "8eb4418e-b30b-45f2-b4de-fc7452cb99a6",
+      "name": "Filter cleared",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        1360,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "artist_id"
+            },
+            {
+              "fieldName": "votes",
+              "order": "descending"
+            },
+            {
+              "fieldName": "track_id"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5479e5b4-2a5b-4f96-8c97-efdd543e3418",
+      "name": "Rank tracks",
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        1600,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "compare": "selectedFields",
+        "fieldsToCompare": "artist_id",
+        "options": {}
+      },
+      "id": "297323d0-6f0f-4934-a5ac-407f26f737ad",
+      "name": "Pick winner per artist",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        1840,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "fieldsToSummarize": {
+          "values": [
+            {
+              "aggregation": "sum",
+              "field": "votes"
+            },
+            {
+              "aggregation": "sum",
+              "field": "seconds"
+            },
+            {
+              "field": "track_id"
+            }
+          ]
+        },
+        "options": {
+          "outputFormat": "singleItem"
+        }
+      },
+      "id": "726c591f-7d5c-40a1-a5b0-7e914177cbe1",
+      "name": "Compute totals",
+      "type": "n8n-nodes-base.summarize",
+      "typeVersion": 1.1,
+      "position": [
+        2080,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c15-total-votes",
+              "name": "total_votes",
+              "type": "number",
+              "value": "={{ $json.sum_votes }}"
+            },
+            {
+              "id": "c15-airtime-seconds",
+              "name": "airtime_seconds",
+              "type": "number",
+              "value": "={{ $json.sum_seconds }}"
+            },
+            {
+              "id": "c15-tracks-selected",
+              "name": "tracks_selected",
+              "type": "number",
+              "value": "={{ $json.count_track_id }}"
+            },
+            {
+              "id": "c15-progress",
+              "name": "progress",
+              "type": "string",
+              "value": "https://marketing.app.n8n.cloud/webhook/cwc/site#result"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "858b6a7b-748f-45c6-9c55-cef56b8481f4",
+      "name": "Playlist summary",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2320,
+        32
+      ]
+    }
+  ],
+  "connections": {
+    "Start here": {
+      "main": [
+        [
+          {
+            "node": "Your account",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Your account": {
+      "main": [
+        [
+          {
+            "node": "Fetch my tracks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch my tracks": {
+      "main": [
+        [
+          {
+            "node": "Split tracks",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Run summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split tracks": {
+      "main": [
+        [
+          {
+            "node": "Sort by artist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sort by artist": {
+      "main": [
+        [
+          {
+            "node": "Track durations",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Track durations": {
+      "main": [
+        [
+          {
+            "node": "Filter cleared",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter cleared": {
+      "main": [
+        [
+          {
+            "node": "Rank tracks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rank tracks": {
+      "main": [
+        [
+          {
+            "node": "Pick winner per artist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick winner per artist": {
+      "main": [
+        [
+          {
+            "node": "Compute totals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compute totals": {
+      "main": [
+        [
+          {
+            "node": "Playlist summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {
+    "Fetch my tracks": [
+      {
+        "assignment": {
+          "tracks": [
+            {
+              "track_id": 298,
+              "artist_id": "ART-16",
+              "title": "Velvet Pier",
+              "cleared": true,
+              "votes": 337,
+              "seconds": 234
+            },
+            {
+              "track_id": 233,
+              "artist_id": "ART-90",
+              "title": "Silver Drive",
+              "cleared": false,
+              "votes": 585,
+              "seconds": 153
+            },
+            {
+              "track_id": 42,
+              "artist_id": "ART-88",
+              "title": "Hidden Harbour",
+              "cleared": false,
+              "votes": 672,
+              "seconds": 201
+            },
+            {
+              "track_id": 73,
+              "artist_id": "ART-88",
+              "title": "Neon Pier",
+              "cleared": true,
+              "votes": 543,
+              "seconds": 210
+            },
+            {
+              "track_id": 46,
+              "artist_id": "ART-75",
+              "title": "Electric Pavement",
+              "cleared": true,
+              "votes": 510,
+              "seconds": 169
+            },
+            {
+              "track_id": 77,
+              "artist_id": "ART-85",
+              "title": "Silver Balcony",
+              "cleared": true,
+              "votes": 303,
+              "seconds": 289
+            },
+            {
+              "track_id": 57,
+              "artist_id": "ART-16",
+              "title": "Neon Daybreak",
+              "cleared": true,
+              "votes": 265,
+              "seconds": 142
+            },
+            {
+              "track_id": 258,
+              "artist_id": "ART-79",
+              "title": "Solar Violet",
+              "cleared": true,
+              "votes": 114,
+              "seconds": 143
+            },
+            {
+              "track_id": 142,
+              "artist_id": "ART-95",
+              "title": "Static Window",
+              "cleared": true,
+              "votes": 662,
+              "seconds": 200
+            },
+            {
+              "track_id": 54,
+              "artist_id": "ART-53",
+              "title": "Velvet Window",
+              "cleared": true,
+              "votes": 461,
+              "seconds": 326
+            },
+            {
+              "track_id": 143,
+              "artist_id": "ART-95",
+              "title": "Silver Window",
+              "cleared": false,
+              "votes": 673,
+              "seconds": 271
+            },
+            {
+              "track_id": 115,
+              "artist_id": "ART-79",
+              "title": "Late Violet",
+              "cleared": true,
+              "votes": 179,
+              "seconds": 279
+            },
+            {
+              "track_id": 49,
+              "artist_id": "ART-90",
+              "title": "Silver Rooftops",
+              "cleared": false,
+              "votes": 167,
+              "seconds": 214
+            },
+            {
+              "track_id": 269,
+              "artist_id": "ART-85",
+              "title": "Blue Window",
+              "cleared": true,
+              "votes": 537,
+              "seconds": 216
+            },
+            {
+              "track_id": 162,
+              "artist_id": "ART-90",
+              "title": "Amber Rooftops",
+              "cleared": false,
+              "votes": 635,
+              "seconds": 318
+            },
+            {
+              "track_id": 213,
+              "artist_id": "ART-53",
+              "title": "Chrome Drive",
+              "cleared": false,
+              "votes": 84,
+              "seconds": 274
+            },
+            {
+              "track_id": 156,
+              "artist_id": "ART-16",
+              "title": "Indigo Balcony",
+              "cleared": true,
+              "votes": 684,
+              "seconds": 183
+            },
+            {
+              "track_id": 70,
+              "artist_id": "ART-95",
+              "title": "Late Window",
+              "cleared": true,
+              "votes": 272,
+              "seconds": 149
+            },
+            {
+              "track_id": 58,
+              "artist_id": "ART-53",
+              "title": "Solar Balcony",
+              "cleared": false,
+              "votes": 507,
+              "seconds": 211
+            },
+            {
+              "track_id": 91,
+              "artist_id": "ART-88",
+              "title": "Lunar Runway",
+              "cleared": false,
+              "votes": 165,
+              "seconds": 176
+            },
+            {
+              "track_id": 96,
+              "artist_id": "ART-75",
+              "title": "Amber Pavement",
+              "cleared": false,
+              "votes": 624,
+              "seconds": 308
+            },
+            {
+              "track_id": 146,
+              "artist_id": "ART-75",
+              "title": "Solar Metro",
+              "cleared": true,
+              "votes": 510,
+              "seconds": 197
+            },
+            {
+              "track_id": 55,
+              "artist_id": "ART-85",
+              "title": "Paper Arcade",
+              "cleared": true,
+              "votes": 537,
+              "seconds": 272
+            },
+            {
+              "track_id": 232,
+              "artist_id": "ART-79",
+              "title": "Indigo Runway",
+              "cleared": false,
+              "votes": 159,
+              "seconds": 311
+            }
+          ]
+        },
+        "startedAt": "2026-12-22T03:53:02.055Z"
+      }
+    ]
+  },
+  "nodeGroups": [
+    {
+      "id": "f4032a7e-1cc7-439b-9db3-28c65c29f861",
+      "name": "1 · Fetch & select",
+      "nodeIds": [
+        "5a2c3ee6-c896-4cdd-bc3c-71f9423a3001",
+        "bf4cc870-3747-43fc-93f3-c02ec3757fb0",
+        "08d4e931-d52d-4797-bcb8-77b812e21e46",
+        "74e7446e-3e9f-4bb7-b9cf-ad3787cc0754",
+        "6b8d99f0-b310-49ba-9a30-412a912893a9",
+        "419858fb-0834-4f96-ad02-652d5ff481ea",
+        "8eb4418e-b30b-45f2-b4de-fc7452cb99a6",
+        "5479e5b4-2a5b-4f96-8c97-efdd543e3418",
+        "297323d0-6f0f-4934-a5ac-407f26f737ad"
+      ]
+    },
+    {
+      "id": "742dce34-189f-4830-83cf-ae4aab96889a",
+      "name": "2 · Totals & submit",
+      "nodeIds": [
+        "726c591f-7d5c-40a1-a5b0-7e914177cbe1",
+        "858b6a7b-748f-45c6-9c55-cef56b8481f4"
+      ]
+    },
+    {
+      "id": "9f8a8fa1-1669-4170-84be-ac2f91f9a86d",
+      "name": "3 · Challenge instructions",
+      "nodeIds": [
+        "530165cd-38f3-44ec-9ce2-7891a4ebf253",
+        "8b10e2a4-228a-4492-9ca5-d0a8a60bf098",
+        "5d4ce295-26c3-4910-8b24-7743bcb0ede8",
+        "ff1e6d4d-7dc7-4484-b321-ad6b07c7acfb",
+        "ad6f7f5f-66af-4b92-a767-e885f8c95a80"
+      ]
+    }
+  ],
+  "meta": {
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp",
+    "instanceId": "1a1f57ec2a2da833e112999d86f7d337d8347efc10e2e2a4dab8d5b310dec682"
+  }
+}
